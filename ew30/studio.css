@@ -1666,8 +1666,8 @@ html{scroll-behavior:auto}
 #top #lab{padding:0 0 35px}
 .labStage{display:grid;place-items:center;position:relative;overflow:hidden;min-height:40svh;background:#000ecc;color:#f2f0f0;isolation:isolate}
 .labStage strong{font:700 clamp(94px,22vw,380px)/1 MUN11CH,Arial;letter-spacing:-.09em;padding-right:.08em}
-#grainTile{position:absolute;inset:-16px;pointer-events:none;mix-blend-mode:multiply;animation:grainShift 6s ease-in-out infinite}
-@keyframes grainShift{50%{transform:translate(8px,-6px)}}
+#grainTile{position:absolute;inset:0 -384px -384px 0;pointer-events:none;mix-blend-mode:multiply;background-size:384px 384px}
+
 .labControl{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:24px 0}
 .labControl select,.labControl button{font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--rule);border-radius:30px;padding:11px 16px;cursor:pointer}
 .labControl input{accent-color:var(--accent);vertical-align:middle}
@@ -1698,7 +1698,7 @@ html{scroll-behavior:auto}
  .routeTitle{font-size:clamp(38px,10vw,70px)}
  .labControl{gap:10px}
 }
-@media(prefers-reduced-motion:reduce){#grainTile{animation:none}}
+
 
 
 #ewFilm{position:fixed;inset:0;z-index:2147483646;background:var(--sheet);color:var(--fg);overflow:hidden;cursor:pointer;isolation:isolate;border-radius:0;font:12px var(--mono)}

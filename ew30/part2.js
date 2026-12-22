@@ -23,9 +23,10 @@ function stop(){
 function frame(now){
  if(box.hidden)return;
  if(!start)start=now;
- const t=(now-start)*.0009;
+ const stillIntro=reduce.matches&&!manual;
+ const t=stillIntro?1.44:(now-start)*.0009;
  if(t>=2.87){stop();return}
- const p=t/2.87;
+ const p=stillIntro?1:t/2.87;
  meter.style.transform='scaleX('+p+')';pct.textContent=String(Math.floor(100*p)).padStart(3,'0')+'%';
  ctx.clearRect(0,0,w,h);
  const cx=w/2,cy=h/2;
@@ -73,6 +74,7 @@ function frame(now){
  root.classList.remove('ew-playing');
  const a=clamp((t-2.33)/.54);box.style.opacity=1-a*a*(3-2*a);
  }
+ if(stillIntro){clearTimeout(timer);timer=setTimeout(stop,900);return}
  raf=requestAnimationFrame(frame);
 }
 async function play(user){
@@ -111,8 +113,7 @@ addEventListener('pagehide',stop);
 reduce.addEventListener?.('change',stop);
 function startup(){
  if(new URLSearchParams(location.search).get("intro")==="0")return;
- if(!window.ewHome||reduce.matches||location.hash)return;
- try{if(sessionStorage.getItem('ew-intro30'))return;sessionStorage.setItem('ew-intro30','1')}catch{}
+ if(!window.ewHome||!['','#top','#home'].includes(location.hash))return;
  play(false);
 }
 addEventListener('pageshow',e=>{if(e.persisted)startup()});

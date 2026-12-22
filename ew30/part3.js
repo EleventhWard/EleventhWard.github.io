@@ -131,16 +131,18 @@ const effect=doc.getElementById('labEffect'),level=doc.getElementById('labLevel'
 ['Paper fibre','Halftone','Film grain','Linen','Laid paper','Recycled stock','Brushed metal','Photocopy','Mezzotint','Crosshatch','Moiré','Dot grid','RGB mask','Ordered dither','Topography'].forEach((v,i)=>effect.add(new Option(v,i)));
 effect.value='13';
 let invert=false,paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const drift=tileEl.animate([{transform:'translate(0,0)'},{transform:'translate(-384px,-384px)'}],{duration:16000,iterations:Infinity,easing:'linear'});
+drift.pause();
 function paint(){
  const i=+effect.value;
  tileEl.style.backgroundImage=i<3?maps[i]:surface(i-3);tileEl.style.opacity=level.value/100;
- tileEl.style.animationPlayState=paused?'paused':'running';play.textContent=paused?'Play':'Pause';
+ if(paused||doc.getElementById('lab').hidden)drift.pause();else drift.play();play.textContent=paused?'Play':'Pause';
  doc.getElementById('labValue').value=level.value+'%';
  stage.style.color=invert?'#000ecc':'#f2f0f0';stage.style.background=invert?'#f2f0f0':'#000ecc';
 }
 effect.onchange=level.oninput=paint;play.onclick=()=>{paused=!paused;paint()};
 doc.getElementById('labInvert').onclick=()=>{invert=!invert;paint()};
-addEventListener('ew-layout',()=>{if(!doc.getElementById('lab').hidden)paint()});
+addEventListener('ew-layout',()=>{if(doc.getElementById('lab').hidden)drift.pause();else paint()});
 }
 
 let bypass=false,dark=false;
