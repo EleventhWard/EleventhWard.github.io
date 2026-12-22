@@ -1,0 +1,42 @@
+media:
+  input: notes-media
+  output: /notes-media
+content:
+  - name: journal
+    label: Notes
+    type: file
+    path: notes.json
+    format: json
+    fields:
+      - name: articles
+        label: Articles
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.title}"
+        fields:
+          - {name: title, label: Title, type: string, required: true}
+          - name: slug
+            label: Link ending
+            type: string
+            required: true
+            description: Use a unique value such as designing-terminator. Keep it unchanged after publishing.
+            pattern:
+              regex: '^[a-z0-9-]+$'
+              message: Use lowercase letters, numbers and hyphens.
+          - {name: author, label: Author, type: string, default: Eleventh Ward}
+          - {name: category, label: Category, type: string, default: Development log}
+          - {name: date, label: Publication date, type: date, required: true, options: {format: yyyy-MM-dd}}
+          - {name: video, label: Optional MP4 URL, type: string}
+          - name: body
+            label: Article
+            type: rich-text
+            required: true
+            options:
+              format: html
+          - name: published
+            label: Show on website
+            type: boolean
+            default: false
+            description: Saved entries are in GitHub even when hidden. Keep private drafts offline.
