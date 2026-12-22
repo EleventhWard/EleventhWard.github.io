@@ -93,7 +93,7 @@ function apply(){
 
 const doc=document,root=doc.documentElement,film=doc.querySelector('#ewFilm'),fx=doc.querySelector('#fx');
 const cfg=Array(17).fill([0,0,0,96,1]),animations=[],signatures=[],solo=false;
-for(const [i,scope,motion,opacity] of [[1,3,1,23],[2,3,1,6],[3,1,1,68],[4,1,0,100],[5,1,0,12],[11,2,1,16],[16,3,1,15]])cfg[i]=[scope,motion,opacity,96,1];
+for(const [i,scope,motion,opacity] of [[1,3,1,23],[2,3,1,6],[3,1,1,68],[4,1,0,35],[5,1,0,12],[11,2,1,16],[16,3,1,15]])cfg[i]=[scope,motion,opacity,96,1];
 const surfaceStack=doc.createElement('div');
 surfaceStack.id='surfaceStack';
 surfaceStack.setAttribute('aria-hidden','true');

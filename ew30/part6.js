@@ -63,7 +63,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a[data-page],#notes .entry,#reader nav a,#latest30');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;
  e.preventDefault();
  if(location.href!==a.href)history[a.closest('#reader')?'replaceState':'pushState'](null,'',a.href);
- draw(true);window.dispatchEvent(new Event('ew-route'));
+ draw(!location.hash.startsWith('#notes/'));window.dispatchEvent(new Event('ew-route'));
 });
 addEventListener('popstate',()=>draw());addEventListener('hashchange',()=>draw());
 new MutationObserver(labels).observe(root,{attributes:true,attributeFilter:['lang']});
