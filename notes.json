@@ -1,1 +1,13 @@
-{"articles":[]}
+{
+  "articles": [
+    {
+      "title": "Test Note!",
+      "slug": "design",
+      "author": "Eleventh Ward",
+      "category": "Development log",
+      "date": "2026-12-22",
+      "body": "<p>Test note, hopefully you can see this,  </p><p>  </p><p>If you can, Hello!</p>",
+      "published": true
+    }
+  ]
+}
