@@ -43,6 +43,11 @@ content:
             required: true
             options:
               format: html
+          - name: featured
+            label: Featured Note
+            type: boolean
+            default: false
+            description: Show this published note on the homepage. If several are selected, the newest wins. If none are selected, the latest published note appears.
           - name: published
             label: Show on website
             type: boolean
