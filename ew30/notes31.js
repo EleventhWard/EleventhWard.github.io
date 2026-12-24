@@ -18,6 +18,10 @@ function readNote(safeCover,d,n,footer='',preview=false,de=false){
 }
 (async()=>{
 const area=document.querySelector('#notes .body'),d=document.querySelector('#reader'),original=document.title;
+const spotlight=document.querySelector('#latest30');
+const label=spotlight.previousElementSibling;
+label.textContent='Featured Note';
+label.dataset.de='Empfohlener Beitrag';
 let items=[],failed=false;
 try{
  const res=await fetch(window.ewBase+'notes.json',{cache:'no-cache'});if(!res.ok)throw Error();
@@ -31,8 +35,9 @@ const safeCover=n=>{try{if(!n.cover)return '';const u=new URL(n.cover,window.ewB
 items.forEach((n,i)=>{n.text=plain(n);n.no=String(items.length-i).padStart(3,'0');n.year=String(n.date||'').slice(0,4)});
 function draw(){
  const de=document.documentElement.lang==='de',tr=(a,b)=>de?b:a,e=escNote;
- const recent=document.querySelector('#latest30');
- recent.textContent=items[0]?.title||tr('Notes','Notizen');recent.href=window.ewBase+'notes/'+(items[0]?url(items[0]):'');
+ const pick=items.find(n=>n.featured===true)||items[0];
+ spotlight.textContent=pick?.title||tr('Browse Notes','Alle Beiträge');
+ spotlight.href=window.ewBase+'notes/'+(pick?url(pick):'');
  const select=(key,title,value)=>'<select aria-label="'+title+'"><option value="">'+title+'</option>'+[...new Set(items.map(n=>n[key]).filter(Boolean))].map(v=>'<option '+(value===v?'selected':'')+'>'+e(v)+'</option>').join('')+'</select>';
  area.innerHTML=`<div class="ni"><h2>${tr('Notes','Notizen')}</h2><div class="modes"><button>Index</button><button>Editorial</button></div></div>
  <div class="tools31"><input type="search" aria-label="${tr('Search notes','Notizen suchen')}" placeholder="${tr('Search notes…','Notizen suchen…')}" value="${e(query)}">${select('category',tr('All categories','Alle Kategorien'),category)}${select('year',tr('All years','Alle Jahre'),year)}<small role="status"></small></div><div class="list31"></div>`;
