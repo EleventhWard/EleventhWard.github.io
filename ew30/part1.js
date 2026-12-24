@@ -51,13 +51,13 @@ document.addEventListener('DOMContentLoaded',function(){
 var IM=["ew30/5b8f600c57ea95.jpeg", "ew30/9b38bcc9bb9872.jpeg", "ew30/fc0f6247e6c8f4.jpeg", "ew30/f55021b75f3352.jpeg", "ew30/6b30b3b96f415c.jpeg", "ew30/ad5cece7305ad4.jpeg","ew30/842b56aa46ec50.jpeg","ew30/7d50fc2ffdad7c.jpeg","ew30/7045a393239231.jpeg","ew30/fb60879b759efa.jpeg"];
 var P=[["I'd Like To Try That", 'Poster', 0], ['Contrasting The Eleventh', 'Poster', 1], ['A Modern Warhol', 'Portrait', 2], ['Untitled 12', 'Portrait', 3], ['Concrete Jungle', 'Graphic Design', 4], ['äää', 'Graphic Design', 5], ["A11 The Flashing Lights", "Graphic Design", 6], ["Northern Blues", "Graphic Design", 7], ["Songbird", "Graphic Design", 8], ["Das Dreieck", "Graphic Design", 9]];
 var list=$('#list'),pv=$('#pv');
-function setPv(s){var m=document.createElement('img');m.src=IM[s];m.alt=P[s][0];pv.innerHTML='';pv.appendChild(m)}
+function setPv(s){var m=document.createElement('img');m.src=IM[s];m.alt=P[s][3]||P[s][0];pv.innerHTML='';pv.appendChild(m)}
 function renderWork(f){
  list.innerHTML='';
  P.filter(function(p){return!f||p[1]===f}).forEach(function(p){
   var li=document.createElement('li'),b=document.createElement('button');
   b.className='row';
-  b.innerHTML='<em>('+('0'+(p[2]+1)).slice(-2)+')</em><strong>'+p[0]+'</strong><span>'+p[1]+'</span>';
+  b.innerHTML='<em>('+String(p[2]+1).padStart(2,'0')+')</em><strong>'+esc(p[0])+'</strong><span>'+esc(T(p[1]))+'</span>';
   function on(){$$('.row',list).forEach(function(x){x.removeAttribute('aria-current')});b.setAttribute('aria-current','true');setPv(p[2])}
   b.onmouseenter=on;b.onfocus=on;b.onclick=function(){on();openP(p[2],b)};
   li.appendChild(b);list.appendChild(li);
@@ -79,10 +79,10 @@ function renderProjectGallery(){
   var card=document.createElement('button');card.type='button';card.className='gallery-card';
   card.setAttribute('aria-label',((typeof L!=='undefined'&&L==='de')?'Projekt öffnen: ':'Open project: ')+p[0]);
   var frame=document.createElement('span');frame.className='gallery-image';
-  var img=document.createElement('img');img.src=IM[p[2]];img.alt=p[0];img.loading='lazy';img.decoding='async';
+  var img=document.createElement('img');img.src=IM[p[2]];img.alt=p[3]||p[0];img.loading='lazy';img.decoding='async';
   frame.appendChild(img);
   var caption=document.createElement('span');caption.className='gallery-caption';
-  var index=document.createElement('span');index.className='gallery-no';index.textContent='('+('0'+(p[2]+1)).slice(-2)+')';
+  var index=document.createElement('span');index.className='gallery-no';index.textContent='('+String(p[2]+1).padStart(2,'0')+')';
   var name=document.createElement('strong');name.className='gallery-name';name.textContent=p[0];
   var kind=document.createElement('em');kind.className='gallery-kind';kind.textContent=p[1];
   caption.appendChild(index);caption.appendChild(name);caption.appendChild(kind);
@@ -93,16 +93,20 @@ function renderProjectGallery(){
 }
 var projectGallery=$('#projectGallery');
 if(projectGallery)projectGallery.addEventListener('toggle',updateProjectGalleryLanguage);
-renderWork('');renderProjectGallery();updateProjectGalleryLanguage();
+
 
 const choices=$('#choices');
-[2,4,7,9].forEach(i=>{
+function picks(indices){
+choices.replaceChildren();
+$('#homeWork').style.display=indices.length?'':'none';
+indices.slice(0,4).forEach(i=>{
 const item=list.children[i].cloneNode(true),btn=item.querySelector('button');
 btn.removeAttribute('aria-current');
 btn.onclick=()=>openP(i,btn);
 btn.onmouseenter=btn.onfocus=()=>setPv(i);
 choices.append(item)
 });
+}
 choices.onpointermove=e=>{place(e.clientX+28,e.clientY-150);pv.classList.add('on')};
 choices.onpointerleave=()=>pv.classList.remove('on');
 addEventListener('ew-layout',()=>{if(!$('#tester').hidden)fit();if(!$('#specimen').hidden)cmpFit()});
@@ -172,9 +176,9 @@ $$('[data-open-specimen]').forEach(function(a){a.addEventListener('click',functi
 var FILES=['i-d-like-to-try-that','contrasting-the-eleventh','a-modern-warhol','untitled-12','concrete-jungle','aaa','a11-the-flashing-lights','northern-blues','songbird','das-dreieck'];
 var META=[{y:'2026',n:'Abstract minimalist view on my favourite shape.',t:'Photoshop 26'},{y:'2026',n:"Destroyed black swirls on a blue background, one of my favourite things I've made.",t:'Photoshop 26'},{y:'2026',n:'My \u201cModern\u201d take on one of my biggest inspirations, Andy Warhol.',t:'Photoshop 26',u:'https://collection.warhol.org/portals/warhol-exhibitions',d:'collection.warhol.org'},{y:'2026',n:'One of my favourite photoshoots of all time. Shot for the movie \u201cThe Drama\u201d, this was my edit.',t:'Photoshop 26',u:'https://www.interviewmagazine.com/film/robert-pattinson-and-zendaya-enter-the-unknown',d:'interviewmagazine.com'},{y:'2026',n:'One of my earlier designs & one of my favourites, too.',t:'Photoshop 26'},{y:'2025',n:'I am featured in this. Heavy motion blur & chromatic aberration, one of my earlier designs.',t:'Photoshop 25'},{y:'2026',n:'This was by far the most time-consuming & complicated image I have created.',t:'Photoshop 26 using Nik Analog 8, Oniric Glow, heavy texturing & double exposure'},{y:'2026',n:'This was one of my earlier versions of an advertisement. I wanted to try out condensing everything together.',t:'Photoshop 2026'},{y:'2026',n:'The official poster for the typeface \u201cSustain\u201d.',t:'Photoshop 26'},{y:'2026',n:'One of my new favourites, most text unaligned, yet in the right place.',t:'Photoshop 26'}];
 var pj=$('#pj'),pji=$('#pji'),pjb=null,pjc=0;
-function showP(i){pjc=(i+P.length)%P.length;var p=P[pjc],m=META[pjc];pji.style.opacity=0;pji.onload=function(){pji.style.opacity=1};pji.onerror=function(){pji.onerror=null;pji.src=IM[pjc]};pji.alt=p[0]+'. '+nt(pjc);pji.src=window.ewBase+'images/'+FILES[pjc]+'.jpg';if(pji.complete&&pji.naturalWidth)pji.style.opacity=1;
-$('#pjx').textContent='('+('0'+(pjc+1)).slice(-2)+' / '+('0'+P.length).slice(-2)+')';$('#pjt').textContent=p[0];$('#pjn').textContent=nt(pjc);
-var r=[[T('Year'),esc(m.y)],[T('Category'),esc(T(p[1]))],[T('Made with'),esc(tt(m))]];if(m.u)r.push([T('Source image'),'<a href="'+m.u+'" target="_blank" rel="noopener noreferrer">'+m.d+'</a>. '+T('All rights reserved.')]);
+function showP(i){pjc=(i+P.length)%P.length;var p=P[pjc],m=META[pjc];pji.style.opacity=0;pji.onload=function(){pji.style.opacity=1};pji.onerror=function(){pji.onerror=null;pji.src=IM[pjc]};pji.alt=p[3]||p[0]+'. '+nt(pjc);pji.src=m.image||window.ewBase+'images/'+FILES[pjc]+'.jpg';if(pji.complete&&pji.naturalWidth)pji.style.opacity=1;
+$('#pjx').textContent='('+String(pjc+1).padStart(2,'0')+' / '+String(P.length).padStart(2,'0')+')';$('#pjt').textContent=p[0];$('#pjn').textContent=nt(pjc);
+var r=[[T('Year'),esc(m.y)],[T('Category'),esc(T(p[1]))],[T('Made with'),esc(tt(m))]];if(m.materials)r.splice(2,0,[L==='de'?'Materialien':'Materials',esc(m.materials)]);if(m.u)r.push([T('Source image'),'<a href="'+esc(m.u)+'" target="_blank" rel="noopener noreferrer">'+esc(m.d)+'</a>. '+T('All rights reserved.')]);
 $('#pjm').innerHTML=r.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('')}
 function openP(i,btn){pjb=btn||null;showP(i);pj.classList.add('on');pj.setAttribute('aria-hidden','false');document.body.classList.add('so');$('.sheet').inert=true;$('#pjc').focus({preventScroll:true});pj.scrollTop=0}
 function closeP(){pj.classList.remove('on');pj.setAttribute('aria-hidden','true');document.body.classList.remove('so');$('.sheet').inert=false;if(pjb)pjb.focus()}
@@ -248,7 +252,7 @@ Object.assign(DE,{
  "CHOOSE TYPEFACE":"SCHRIFT AUSWÄHLEN"
 });
 function T(x){return L==='de'&&DE.hasOwnProperty(x)?DE[x]:x}
-function nt(i){return L==='de'?DE_N[i]:META[i].n}
+function nt(i){return L==='de'&&DE_N[i]||META[i].n}
 function tt(m){return L==='de'&&DE_T[m.t]||m.t}
 function specText(){var F=FONTS[curSpec];$('#sd').textContent=(L==='de'?F.d:F.n)+' '+(L==='de'?'Mit der Maus \u00fcber ein Zeichen fahren oder es antippen, um es gro\u00df zu sehen.':'Hover or tap a character below to see it large.');$('#sq').textContent=(L==='de'?'Anfrage zu ':'Enquire about ')+curSpec;$('#cgCount').textContent=Array.from(CH[curSpec]).length+' '+(L==='de'?'Zeichen':'characters')}
 var swapped=[];
@@ -269,6 +273,39 @@ specText();
 var from=l==='de'?EN_D:DE_D,to=l==='de'?DE_D:EN_D;if(t.value===from){t.value=to;fit()}
 if(pj.classList.contains('on'))showP(pjc)}
 $('#lg').onclick=function(){applyLang(L==='de'?'en':'de')};
+const defaults=IM.slice();
+const oldImages=new Map(FILES.map((slug,i)=>['images/'+slug+'.jpg',defaults[i]]));
+function paintProjects(indices){
+ renderWork('');renderProjectGallery();updateProjectGalleryLanguage();picks(indices);
+ if(!P.length){
+   list.textContent=L==='de'?'Noch keine Projekte.':'No projects published yet.';
+   pv.replaceChildren();projectGallery.hidden=true;
+ }
+ document.dispatchEvent(new CustomEvent('ew-projects-ready'));
+}
+function loadProjects(data){
+ if(!Array.isArray(data.projects))throw Error('Invalid project data');
+ const rows=[],meta=[],images=[],translations=[],indices=[];
+ const str=x=>String(x??'').trim();
+ for(const item of data.projects){
+   if(item?.published!==true||!str(item.title))continue;
+   const path=str(item.image).replace(/^\/?/,'');
+   if(!/^images\/.+\.(?:jpe?g|png|webp|avif|gif)$/i.test(path)||path.includes('..')||path.includes('\\'))continue;
+   const image=new URL(path,document.baseURI).href;
+   const i=rows.length;
+   rows.push([str(item.title),str(item.category)||'Graphic Design',i,str(item.alt)]);
+   const m={image,y:str(item.year),n:str(item.description),t:str(item.software),materials:str(item.materials)};
+   try{const u=new URL(item.source);if(['https:','http:'].includes(u.protocol)){m.u=u.href;m.d=u.hostname}}catch{}
+   meta.push(m);images.push(oldImages.get(path)||image);translations.push(str(item.german));
+   if(item.featured===true)indices.push(i);
+ }
+ P=rows;IM=images;META=meta;DE_N=translations;
+ paintProjects(indices);
+}
+if(location.protocol==='file:')paintProjects([2,4,7,9]);
+else fetch(new URL('projects.json',document.baseURI),{cache:'no-cache'})
+ .then(res=>{if(!res.ok)throw Error(res.status);return res.json()})
+ .then(loadProjects).catch(err=>{console.warn('Portfolio unavailable',err);list.textContent='Projects unavailable. Please reload.';projectGallery.hidden=true;});
 if(st.get('ew-lang')==='de')applyLang('de');
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(function(){var n=chs.length,t0=null,D=1700,sg=1.3;requestAnimationFrame(function f(now){if(t0===null)t0=now;var k=Math.min(1,(now-t0)/D),c=k*(n-1+4*sg)-2*sg;chs.forEach(function(el,i){el.style.setProperty('--w',k<1?Math.exp(-Math.pow(i-c,2)/(2*sg*sg)).toFixed(3):0)});if(k<1)requestAnimationFrame(f)})},1000);
 })();
