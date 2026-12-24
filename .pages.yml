@@ -1,6 +1,14 @@
 media:
-  input: notes-media
-  output: /notes-media
+  - name: notes
+    label: Notes media
+    input: notes-media
+    output: /notes-media
+  - name: artwork
+    label: Artwork
+    input: images
+    output: /images
+    extensions: [jpg, jpeg, png, webp, avif, gif]
+    rename: safe
 content:
   - name: journal
     label: Notes
@@ -40,3 +48,57 @@ content:
             type: boolean
             default: false
             description: Saved entries are in GitHub even when hidden. Keep private drafts offline.
+  - name: projects
+    label: Projects
+    type: file
+    path: projects.json
+    format: json
+    fields:
+      - name: projects
+        label: Artwork
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.title}"
+        description: Drag to reorder. The first four published homepage picks appear in Selected work.
+        fields:
+          - {name: title, label: Title, type: string, required: true}
+          - name: image
+            label: Artwork
+            type: image
+            required: true
+            options:
+              media: artwork
+            description: Upload a JPG, PNG, WebP, AVIF or GIF. Use a different filename for each piece.
+          - name: alt
+            label: Image description for screen readers
+            type: string
+            description: Describe the visible artwork in one sentence. If blank the title is used.
+          - {name: category, label: Category, type: string, required: true, default: Graphic Design}
+          - name: year
+            label: Year made
+            type: string
+            required: true
+            pattern: {regex: '^[0-9]{4}$', message: Enter a four-digit year.}
+          - name: materials
+            label: Materials & techniques
+            type: string
+            description: For example, 35mm photography, paper scans and double exposure. Leave blank if not applicable.
+          - name: software
+            label: Made in
+            type: string
+            required: true
+            description: Software or tools, such as Photoshop 26 and Illustrator.
+          - {name: description, label: About this piece, type: text}
+          - {name: german, label: German description (optional), type: text}
+          - name: source
+            label: Source image or credit link
+            type: string
+            description: Optional. Paste the full link beginning with https://
+          - {name: featured, label: Feature on homepage, type: boolean, default: false}
+          - name: published
+            label: Show on website
+            type: boolean
+            default: false
+            description: Hidden entries and uploaded images can still be public on GitHub.
