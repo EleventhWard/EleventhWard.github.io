@@ -134,6 +134,18 @@
       "software": "Photoshop 27",
       "featured": true,
       "published": true
+    },
+    {
+      "title": "On Purpose (Image #01)",
+      "image": "/images/on-purpose-image-one.png",
+      "before": "/images/on-purpose-01-original.png",
+      "alt": "I had an idea to make an intentionally ugly poster. I think it actually turned out okay.",
+      "category": "Graphic Design",
+      "year": "2026",
+      "materials": "Paper folds, Bottom glow & grunge",
+      "software": "Photoshop 2027",
+      "featured": true,
+      "published": true
     }
   ]
 }
