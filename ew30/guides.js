@@ -156,13 +156,40 @@ body:has(#ewProof[open]){overflow:hidden}
  #ewProof .eShow{padding:8px}
 }
 `;
+styles.textContent+=`
+#ewProof.single :is(.eTop,.eBottom,.eTools,.eFoot){background:none;border:0;box-shadow:none;color:inherit}
+#ewProof.single .eFoot{display:flex;align-items:center;flex-wrap:wrap;padding:8px var(--pad);gap:0 clamp(16px,2vw,34px)}
+#ewProof.single :is(.eTools,.eBottom){display:contents}
+#ewProof.single .eWrite{flex:1 1 150px}
+#ewProof.single .eWrite input{max-width:24ch;border:0}
+#ewProof.single .eWrite input::placeholder{opacity:1;text-decoration:underline;text-underline-offset:5px}
+#ewProof.single .eHelp{font-size:11px;letter-spacing:.025em}
+#ewProof.single .eCuts [aria-pressed=true]{color:inherit;background:none;text-decoration:underline;text-underline-offset:6px}
+#ewProof.single .eTop{padding-top:12px}
+#ewProof.single .eShow{position:relative}
+#ewProof .eGhost{position:absolute;inset:0;margin:auto;height:max-content;pointer-events:none}
+#ewProof.single .eWords{line-height:1.075}
+@media(max-width:1190px){
+ #ewProof.single .eHelp{order:1;flex-basis:100%;text-align:center;padding:4px 0}
+}
+@media(max-width:800px){
+ #ewProof.single .eFoot{gap:0 12px;justify-content:space-between}
+ #ewProof.single .eWrite{flex-basis:100%}
+ #ewProof.single .eWrite input{max-width:none}
+ #ewProof.single .eHelp{font-size:10px}
+}
+@media(max-width:540px){
+ #ewProof.single .eCuts{margin-left:auto}
+ #ewProof.single .eHelp{order:0;text-align:left}
+}
+`;
 document.head.append(styles);
 const d=document.createElement('dialog');d.id='ewProof';d.setAttribute('aria-labelledby','ewProofTitle');
 d.innerHTML=`<div class="eTop"><div class="eLogo" id="ewProofTitle">11W<i> / </i>Type in Motion</div><small>04 / 08</small><button class="eBack" hidden></button><button class="eClose" autofocus></button></div>
 <div class="eWall"></div>
 <div class="eSpec" hidden><button type="button" class="eShow"><span class="eWords"></span></button><span class="eTip" hidden></span></div>
-<div class="eTools" hidden><label class="eWrite"><small>Text</small><input maxlength="60" autocomplete="off" spellcheck="false"></label><select></select><div class="eCuts"></div></div>
-<div class="eBottom"><span class="eHelp"></span><button class="eColour"></button><button class="eAction"></button></div>`;
+<div class="eFoot"><div class="eTools" hidden><label class="eWrite"><small>Text</small><input maxlength="60" autocomplete="off" spellcheck="false"></label><select></select><div class="eCuts"></div></div>
+<div class="eBottom"><span class="eHelp"></span><button class="eColour"></button><button class="eAction"></button></div></div>`;
 document.body.append(d);
 const el=s=>$(s,d),wall=el('.eWall'),spec=el('.eSpec'),tools=el('.eTools'),field=el('input'),family=el('select'),word=el('.eWords'),tip=el('.eTip'),action=el('.eAction'),back=el('.eBack'),colour=el('.eColour');
 let current=-1,playing=false,frame=0,last=0,example=0,weight,down=null;
@@ -215,7 +242,7 @@ function showWall(focus){
 }
 function fit(){
  if(!d.open||current<0)return;
- word.getAnimations().forEach(a=>a.cancel());
+ 
  const custom=field.value.trim();
  let value=custom||samples[example];
  if(custom){
@@ -225,26 +252,47 @@ function fit(){
    value=lines.join('\n');
   }
  }else if(!example&&spec.clientWidth<560)value=alphabet.replaceAll('\n','').match(/.{1,8}/g).join('\n');
- word.textContent=value;
+ if(word.textContent!==value){ghost?.remove();word.textContent=value;}
  word.style.fontSize='100px';
  const w=word.offsetWidth,h=word.offsetHeight;
  word.style.fontSize=Math.max(8,Math.floor(100*Math.min(spec.clientWidth*.91/Math.max(1,w),spec.clientHeight*.84/Math.max(1,h))))+'px';
  el('.eShow').setAttribute('aria-label',value.replaceAll('\n',' ')+say('. Next sample','. Nächste Probe'));
 }
-function setWeight(v){
+
+// Static typefaces: align the two specimens at their centre, then exchange them.
+let ghost;
+function snapshot(){
+ if(reduce.matches||!word.textContent)return null;
+ const copy=word.cloneNode(true);
+ copy.classList.add('eGhost');copy.setAttribute('aria-hidden','true');
+ return copy;
+}
+function exchange(old,changingFamily){
+ if(!old)return;
+ ghost?.remove();ghost=old;word.after(old);
+ const ratio=Math.min(1.12,Math.max(.88,old.offsetWidth/Math.max(1,word.offsetWidth)));
+ const timing={duration:changingFamily?365:205,easing:'cubic-bezier(.32,0,.19,1)'};
+ const exit=old.animate([{opacity:1,transform:'none'},{opacity:0,transform:changingFamily?'translateY(-3%)':'scaleX('+1/ratio+')'}],timing);
+ exit.onfinish=exit.oncancel=()=>old.remove();
+ word.animate([{opacity:0,transform:changingFamily?'translateY(3%)':'scaleX('+ratio+')'},{opacity:1,transform:'none'}],timing);
+}
+function setWeight(v,initial=false){
+ if(!initial&&weight===v)return;
+ const before=initial?null:snapshot();
+
  weight=v;word.style.setProperty('--weight',v);
  Array.from(el('.eCuts').children).forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===labels[v])));
  el('.eTop small').textContent=faces[current]+' / '+labels[v];
- fit();
+ fit();exchange(before,false);
 }
 function inspect(i,custom=''){
- const fromWall=current<0;current=i;example=0;field.value=custom;family.selectedIndex=i;
+ const fromWall=current<0,before=fromWall?null:snapshot();current=i;if(fromWall)example=0;field.value=custom;family.selectedIndex=i;
  wall.hidden=true;spec.hidden=tools.hidden=back.hidden=false;tip.hidden=true;
  d.classList.add('single');d.style.setProperty('--tone',['#ff5834','#ffcce6','#a18aff','#ffdb32'][i]);
  word.style.setProperty('--face',faces[i]);word.style.setProperty('--space',i===1?'-.08em':'-.045em');
  el('.eCuts').replaceChildren();
  cuts[i].forEach(v=>{const b=document.createElement('button');b.textContent=labels[v];b.onclick=()=>setWeight(v);el('.eCuts').append(b)});
- setWeight(cuts[i].at(-1));sync();
+ setWeight(cuts[i].at(-1),true);exchange(before,true);sync();
  if(fromWall&&document.activeElement.matches(':focus-visible'))el('.eShow').focus({preventScroll:true});
  document.fonts.ready.then(measure);
 }
@@ -287,6 +335,7 @@ new ResizeObserver(()=>{if(current>=0)fit()}).observe(spec);
 reduce.addEventListener('change',()=>{if(reduce.matches){playing=false;measure();sync()}});
 addEventListener('popstate',()=>{if(d.open)d.close()});
 function open(i=-1,value=''){
+ faces.forEach((face,i)=>cuts[i].forEach(w=>document.fonts.load(w+' 100px '+face).catch(()=>{})));
  if(d.open)return;
  playing=!reduce.matches;
  el('.eClose').textContent=say('Close ×','Schließen ×');back.textContent=say('All fonts','Alle Schriften');
