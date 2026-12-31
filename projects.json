@@ -122,6 +122,17 @@
       "software": "Photoshop & Nik Analog Efex",
       "featured": true,
       "published": true
+    },
+    {
+      "title": "ADJ",
+      "image": "/images/adj.png",
+      "alt": "Truckyard I passed.",
+      "category": "Graphic Design",
+      "year": "2026",
+      "materials": "Nik Analog Efex, LN, Paper & scuff textures. Typefaces used: NHG & MUN11CH",
+      "software": "Photoshop 27",
+      "featured": true,
+      "published": true
     }
   ]
 }
