@@ -176,15 +176,83 @@ $$('[data-open-specimen]').forEach(function(a){a.addEventListener('click',functi
 var FILES=['i-d-like-to-try-that','contrasting-the-eleventh','a-modern-warhol','untitled-12','concrete-jungle','aaa','a11-the-flashing-lights','northern-blues','songbird','das-dreieck'];
 var META=[{y:'2026',n:'Abstract minimalist view on my favourite shape.',t:'Photoshop 26'},{y:'2026',n:"Destroyed black swirls on a blue background, one of my favourite things I've made.",t:'Photoshop 26'},{y:'2026',n:'My \u201cModern\u201d take on one of my biggest inspirations, Andy Warhol.',t:'Photoshop 26',u:'https://collection.warhol.org/portals/warhol-exhibitions',d:'collection.warhol.org'},{y:'2026',n:'One of my favourite photoshoots of all time. Shot for the movie \u201cThe Drama\u201d, this was my edit.',t:'Photoshop 26',u:'https://www.interviewmagazine.com/film/robert-pattinson-and-zendaya-enter-the-unknown',d:'interviewmagazine.com'},{y:'2026',n:'One of my earlier designs & one of my favourites, too.',t:'Photoshop 26'},{y:'2025',n:'I am featured in this. Heavy motion blur & chromatic aberration, one of my earlier designs.',t:'Photoshop 25'},{y:'2026',n:'This was by far the most time-consuming & complicated image I have created.',t:'Photoshop 26 using Nik Analog 8, Oniric Glow, heavy texturing & double exposure'},{y:'2026',n:'This was one of my earlier versions of an advertisement. I wanted to try out condensing everything together.',t:'Photoshop 2026'},{y:'2026',n:'The official poster for the typeface \u201cSustain\u201d.',t:'Photoshop 26'},{y:'2026',n:'One of my new favourites, most text unaligned, yet in the right place.',t:'Photoshop 26'}];
 var pj=$('#pj'),pji=$('#pji'),pjb=null,pjc=0;
-function showP(i){pjc=(i+P.length)%P.length;var p=P[pjc],m=META[pjc];pji.style.opacity=0;pji.onload=function(){pji.style.opacity=1};pji.onerror=function(){pji.onerror=null;pji.src=IM[pjc]};pji.alt=p[3]||p[0]+'. '+nt(pjc);pji.src=m.image||window.ewBase+'images/'+FILES[pjc]+'.jpg';if(pji.complete&&pji.naturalWidth)pji.style.opacity=1;
+// Keep the finished image in charge of layout. Only mount a comparison
+// when both files have loaded for the project still being viewed.
+const compareCSS=document.createElement('style');
+compareCSS.textContent=`
+body.so:has(#pj.on .pj-pair) #ewDock#ewDock{display:none!important}
+.pj-pair{min-width:0;max-width:100%;width:fit-content}
+.pj-frame{position:relative;isolation:isolate;overflow:hidden;user-select:none}
+.pj-frame #pji{max-height:calc(100svh - 80px - 2*var(--pad))}
+.pj-frame .pj-original{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.pj-frame .pj-rule{position:absolute;inset:0 auto 0 var(--cut);width:2px;transform:translateX(-50%);background:#fff;box-shadow:0 0 3px #0009}
+.pj-frame .pj-grip{position:absolute;left:clamp(23px,var(--cut),100% - 23px);top:50%;transform:translate(-50%,-50%);background:#101010;color:#fff;display:grid;place-items:center;width:44px;height:44px;border:1px solid white;border-radius:50%;box-shadow:0 2px 10px #0003}
+#pj .pj-split{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:ew-resize;touch-action:pan-y pinch-zoom}
+.pj-split:hover~.pj-grip,.pj-split:focus-visible~.pj-grip,.pj-split:active~.pj-grip{background:#001ce0}
+.pj-frame:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+.pj-rule,.pj-grip{pointer-events:none}
+.pj-modes{display:flex;justify-content:space-between;align-items:center;padding-top:6px;gap:4px;flex-wrap:wrap}
+#pj .pj-modes button{background:transparent;border:0;padding:0;font:12px var(--mono);text-transform:uppercase;letter-spacing:.03em;min-height:44px;min-width:44px;color:var(--fg);cursor:pointer}
+.pj-modes button[aria-pressed=true],.pj-modes button:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:5px}
+`;
+document.head.append(compareCSS);
+let viewId=0,pair=null;
+function clearComparison(){
+ viewId++;
+ if(pair){pair.replaceWith(pji);pair=null}
+}
+function comparePortrait(m,title){
+ if(!m.before||pair||!pji.naturalWidth)return;
+ const id=viewId,original=new Image(),de=L==='de';
+ original.className='pj-original';
+ original.alt=(de?'Original von ':'Original of ')+title;
+ original.draggable=false;
+ original.onload=()=>{
+  if(id!==viewId||pair||!pj.classList.contains('on'))return;
+  pair=document.createElement('div');
+  pair.className='pj-pair';
+  pair.innerHTML='<div class="pj-frame"><div class="pj-rule"></div><input type="range" class="pj-split" min="0" max="100" step="1" value="50"><span class="pj-grip" aria-hidden="true"><svg width="26" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 26 18"><path d="m8 4-5 5 5 5M18 4l5 5-5 5"/></svg></span></div><div class="pj-modes"></div>';
+  const frame=pair.firstChild,modes=pair.lastChild,input=$('input',frame);
+  const words=de?['Vorher','Teilen','Nachher']:['Before','Split','After'];
+  input.setAttribute('aria-label',(de?'Vergleich für ':'Compare edits to ')+title);
+  const values=[100,50,0];
+  function render(v){
+   input.value=v;
+   frame.style.setProperty('--cut',v+'%');
+   input.setAttribute('aria-valuetext',v+'% '+words[0]+', '+(100-v)+'% '+words[2]);
+   values.forEach((value,i)=>modes.children[i].setAttribute('aria-pressed',String(v===value)));
+  }
+  words.forEach((word,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=word;
+   b.onclick=()=>render(values[i]);modes.append(b);
+  });
+  input.oninput=()=>render(+input.value);
+  const move=e=>{
+   const r=frame.getBoundingClientRect();
+   render(Math.max(0,Math.min(100,Math.round(100*(e.clientX-r.left)/r.width))));
+  };
+  input.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   e.preventDefault();input.focus({preventScroll:true});input.setPointerCapture(e.pointerId);move(e);
+  };
+  input.onpointermove=e=>{if(e.isPrimary&&input.hasPointerCapture(e.pointerId))move(e)};
+  pji.replaceWith(pair);frame.prepend(pji,original);render(50);
+ };
+ original.src=m.before;
+}
+
+function showP(i){
+ clearComparison();
+ const request=viewId;
+pjc=(i+P.length)%P.length;var p=P[pjc],m=META[pjc];pji.style.opacity=0;pji.onload=function(){if(request!==viewId)return;pji.style.opacity=1;comparePortrait(m,p[0])};pji.onerror=function(){pji.onerror=null;pji.src=IM[pjc]};pji.alt=p[3]||p[0]+'. '+nt(pjc);pji.src=m.image||window.ewBase+'images/'+FILES[pjc]+'.jpg';if(pji.complete&&pji.naturalWidth)pji.style.opacity=1;
 $('#pjx').textContent='('+String(pjc+1).padStart(2,'0')+' / '+String(P.length).padStart(2,'0')+')';$('#pjt').textContent=p[0];$('#pjn').textContent=nt(pjc);
 var r=[[T('Year'),esc(m.y)],[T('Category'),esc(T(p[1]))],[T('Made with'),esc(tt(m))]];if(m.materials)r.splice(2,0,[L==='de'?'Materialien':'Materials',esc(m.materials)]);if(m.u)r.push([T('Source image'),'<a href="'+esc(m.u)+'" target="_blank" rel="noopener noreferrer">'+esc(m.d)+'</a>. '+T('All rights reserved.')]);
 $('#pjm').innerHTML=r.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('')}
 function openP(i,btn){pjb=btn||null;showP(i);pj.classList.add('on');pj.setAttribute('aria-hidden','false');document.body.classList.add('so');$('.sheet').inert=true;$('#pjc').focus({preventScroll:true});pj.scrollTop=0}
-function closeP(){pj.classList.remove('on');pj.setAttribute('aria-hidden','true');document.body.classList.remove('so');$('.sheet').inert=false;if(pjb)pjb.focus()}
+function closeP(){clearComparison();pj.classList.remove('on');pj.setAttribute('aria-hidden','true');document.body.classList.remove('so');$('.sheet').inert=false;if(pjb)pjb.focus()}
 $('#pjc').onclick=closeP;$('#pjp').onclick=function(){showP(pjc-1)};$('#pjnx').onclick=function(){showP(pjc+1)};
-addEventListener('keydown',function(e){if(!pj.classList.contains('on'))return;if(e.key==='Escape')closeP();else if(e.key==='ArrowRight')showP(pjc+1);else if(e.key==='ArrowLeft')showP(pjc-1)});
-var tx0=0;pj.addEventListener('touchstart',function(e){tx0=e.changedTouches[0].clientX},{passive:true});pj.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>60)showP(pjc+(d<0?1:-1))},{passive:true});
+addEventListener('keydown',function(e){if(!pj.classList.contains('on')||(e.target.matches('.pj-split')&&e.key!=='Escape'))return;if(e.key==='Escape')closeP();else if(e.key==='ArrowRight')showP(pjc+1);else if(e.key==='ArrowLeft')showP(pjc-1)});
+var tx0=0;pj.addEventListener('touchstart',function(e){tx0=e.changedTouches[0].clientX},{passive:true});pj.addEventListener('touchend',function(e){if(e.target.closest('.pj-pair'))return;var d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>60)showP(pjc+(d<0?1:-1))},{passive:true});
 function cmpFont(n){var ws=FONTS[n].w.slice().sort(function(a,b){return a[1]-b[1]}),c=$('#cmp');if(ws.length<2){c.hidden=true;return}c.hidden=false;var lo=ws[0],hi=ws[ws.length-1];$('#cmpL').style.fontWeight=lo[1];$('#cmpR').style.fontWeight=hi[1];$('#cmpA').textContent=lo[0];$('#cmpB').textContent=hi[0];cmpFit()}
 function cmpFit(){var S=$('#cmpS');if(!S||$('#cmp').hidden)return;var a=$('#cmpL'),b=$('#cmpR'),m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;letter-spacing:-.03em;font-synthesis:none;font-family:'+getComputedStyle(a).fontFamily;m.textContent=a.textContent;document.body.appendChild(m);var w=0;[a,b].forEach(function(x){m.style.fontWeight=getComputedStyle(x).fontWeight;w=Math.max(w,m.getBoundingClientRect().width)});document.body.removeChild(m);var base=Math.min(130,Math.max(36,innerWidth*.084)),f=S.clientWidth/(w/100+.4);S.style.setProperty('--fs',Math.max(10,Math.min(base,f*.98))+'px')}
 (function(){var S=$('#cmpS'),I=$('#cmpI'),drag=false,user=false;
@@ -295,6 +363,11 @@ function loadProjects(data){
    const i=rows.length;
    rows.push([str(item.title),str(item.category)||'Graphic Design',i,str(item.alt)]);
    const m={image,y:str(item.year),n:str(item.description),t:str(item.software),materials:str(item.materials)};
+   const before=str(item.before).replace(/^\//,'');
+   if(/^images\/.+\.(?:jpe?g|png|webp|avif|gif)$/i.test(before)&&!before.includes('..')&&!before.includes('\\')){
+     const url=new URL(before,document.baseURI);
+     if(url.href!==image&&url.pathname.startsWith(new URL('images/',document.baseURI).pathname))m.before=url.href;
+   }
    try{const u=new URL(item.source);if(['https:','http:'].includes(u.protocol)){m.u=u.href;m.d=u.hostname}}catch{}
    meta.push(m);images.push(oldImages.get(path)||image);translations.push(str(item.german));
    if(item.featured===true)indices.push(i);
