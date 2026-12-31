@@ -127,6 +127,22 @@ body:has(#ewProof[open]){overflow:hidden}
 #ewProof .eCuts{display:flex;gap:4px}
 #ewProof .eCuts button{padding-inline:12px;font-size:14px}
 #ewProof .eCuts [aria-pressed=true]{background:var(--ink);color:var(--paper);outline-offset:-5px}
+
+#ewProof{--dots:radial-gradient(color-mix(in srgb,currentColor 24%,transparent) .8px,transparent 1px) center/18px 18px}
+#ewProof .eTop,#ewProof .eTools,#ewProof .eBottom{border:0}
+#ewProof .eLogo i{color:inherit;opacity:.72}
+#ewProof.single{--paper:#0b20ed;--ink:#fffdf6;background:var(--dots),var(--paper)}
+#ewProof.single.pop{--paper:var(--tone);--ink:#111}
+#ewProof.single .eSpec{background:transparent;color:inherit}
+#ewProof.single .eSpec:before{display:none}
+#ewProof.single .eShow:focus-visible{outline:2px dashed currentColor;outline-offset:-5px}
+#ewProof.single .eShow:focus:not(:focus-visible){outline:none}
+#ewProof .eWrite input::placeholder{color:currentColor;opacity:.85}
+#ewProof .eWrite input{border-color:color-mix(in srgb,currentColor 48%,transparent)}
+#ewProof:not(.single) .eTop{background:var(--dots),#0b20ed;color:#faf9f3}
+#ewProof:not(.single) .eBottom{background:var(--dots),#f5f4ed;color:#061dec}
+#ewProof.pop:not(.single) .eTop{background-color:#ff5834;color:#130e12}
+#ewProof.pop:not(.single) .eBottom{background-color:#ffdb32;color:#101010}
 @media(max-width:680px){
  #ewProof .eTop,#ewProof .eBottom,#ewProof .eTools{padding-block:4px;gap:0 14px;font-size:14px}
  #ewProof .eLogo{font-size:20px}
@@ -193,7 +209,7 @@ function sync(){
  el('.eHelp').textContent=current<0?say('Select a typeface to explore it','Schrift auswählen'):cuts[current].length===1?say('Tap for the next sample','Tippen für die nächste Probe'):say('Move to change weight · Tap for next sample','Bewegen für Schnitt · Tippen für nächste Probe');
 }
 function showWall(focus){
- const prev=current;current=-1;wall.hidden=false;spec.hidden=tools.hidden=back.hidden=true;
+ d.classList.remove('single');const prev=current;current=-1;wall.hidden=false;spec.hidden=tools.hidden=back.hidden=true;
  el('.eTop small').textContent=say('04 families / 08 styles','04 Familien / 08 Schnitte');
  measure();sync();if(focus)buttons[Math.max(0,prev)].b.focus({preventScroll:true});
 }
@@ -224,12 +240,12 @@ function setWeight(v){
 function inspect(i,custom=''){
  const fromWall=current<0;current=i;example=0;field.value=custom;family.selectedIndex=i;
  wall.hidden=true;spec.hidden=tools.hidden=back.hidden=false;tip.hidden=true;
- spec.style.setProperty('--tone',['#ff5834','#ffcce6','#a18aff','#ffdb32'][i]);
+ d.classList.add('single');d.style.setProperty('--tone',['#ff5834','#ffcce6','#a18aff','#ffdb32'][i]);
  word.style.setProperty('--face',faces[i]);word.style.setProperty('--space',i===1?'-.08em':'-.045em');
  el('.eCuts').replaceChildren();
  cuts[i].forEach(v=>{const b=document.createElement('button');b.textContent=labels[v];b.onclick=()=>setWeight(v);el('.eCuts').append(b)});
  setWeight(cuts[i].at(-1));sync();
- if(fromWall)el('.eShow').focus({preventScroll:true});
+ if(fromWall&&document.activeElement.matches(':focus-visible'))el('.eShow').focus({preventScroll:true});
  document.fonts.ready.then(measure);
 }
 function next(){
