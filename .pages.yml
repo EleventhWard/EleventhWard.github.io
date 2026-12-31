@@ -76,6 +76,12 @@ content:
             options:
               media: artwork
             description: Upload a JPG, PNG, WebP, AVIF or GIF. Use a different filename for each piece.
+          - name: before
+            label: Before (optional original portrait)
+            type: image
+            options:
+              media: artwork
+            description: Keep the finished edit in Artwork above. Upload the original with a different filename and matching crop. Leave blank for a single image. Only upload originals you can publish.
           - name: alt
             label: Image description for screen readers
             type: string
